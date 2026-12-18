@@ -1,0 +1,40 @@
+name: Bunny blue-green deploy
+description: Deploy a directory to one of two Bunny Storage zones, switch the pull zone to it and purge the cache.
+author: András Bögöly
+
+inputs:
+  api-key:
+    description: Bunny account API key.
+    required: true
+  pull-zone-id:
+    description: ID of the pull zone serving the site.
+    required: true
+  storage-zone-a:
+    description: ID of the first storage zone.
+    required: true
+  storage-zone-b:
+    description: ID of the second storage zone.
+    required: true
+  storage-endpoint:
+    description: Storage API hostname, for a regional zone.
+    required: false
+    default: storage.bunnycdn.com
+  directory:
+    description: Local directory to deploy.
+    required: false
+    default: dist
+
+runs:
+  using: composite
+  steps:
+    # Runs on the runner's preinstalled Node, which executes .ts natively (22.18+).
+    - name: Deploy to Bunny Storage
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/deploy.ts" "$DIRECTORY"
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        BUNNY_API_KEY: ${{ inputs.api-key }}
+        BUNNY_PULL_ZONE_ID: ${{ inputs.pull-zone-id }}
+        BUNNY_STORAGE_ZONE_A: ${{ inputs.storage-zone-a }}
+        BUNNY_STORAGE_ZONE_B: ${{ inputs.storage-zone-b }}
+        BUNNY_STORAGE_ENDPOINT: ${{ inputs.storage-endpoint }}
